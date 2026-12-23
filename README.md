@@ -1,8 +1,6 @@
 # storyreel
 
 [![CI](https://github.com/z00mggwp/storyreel/actions/workflows/ci.yml/badge.svg)](https://github.com/z00mggwp/storyreel/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/storyreel.svg)](https://pypi.org/project/storyreel/)
-![Python](https://img.shields.io/pypi/pyversions/storyreel)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
 **Turn a story into ready-to-post vertical videos for TikTok, Instagram Reels and YouTube Shorts — with one command.**
@@ -14,7 +12,7 @@ caption + hashtags file for every platform. Free voices, no API key, no video ed
 ![storyreel output: title card, word-by-word captions, progress bar](docs/preview.jpg)
 
 ```bash
-pip install storyreel
+pip install git+https://github.com/z00mggwp/storyreel
 storyreel demo                      # renders a sample story into ./out — nothing else needed
 storyreel make my-story.txt --bg minecraft-parkour.mp4 --music lofi.mp3
 storyreel auto "a babysitter finds a door that wasn't there yesterday" --lang en   # LLM writes it
@@ -173,7 +171,7 @@ for v in videos:
 ## YouTube upload (optional)
 
 ```bash
-pip install "storyreel[youtube]"
+pip install "storyreel[youtube] @ git+https://github.com/z00mggwp/storyreel"
 storyreel upload-youtube out/my-story-part1.mp4 --privacy private
 ```
 

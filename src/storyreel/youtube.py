@@ -1,6 +1,6 @@
 """Optional YouTube upload through the official YouTube Data API v3.
 
-Install with ``pip install "storyreel[youtube]"``. You need an OAuth client of type "Desktop app"
+Install with ``pip install "storyreel[youtube] @ git+https://github.com/z00mggwp/storyreel"``. You need an OAuth client of type "Desktop app"
 from Google Cloud Console (APIs & Services > Credentials) saved as ``client_secret.json``.
 Uploads are **private** by default: check the video in YouTube Studio, then publish.
 """
@@ -19,7 +19,7 @@ def _credentials(client_secret: Path):  # type: ignore[no-untyped-def]
         from google.oauth2.credentials import Credentials
         from google_auth_oauthlib.flow import InstalledAppFlow
     except ImportError as e:
-        raise RuntimeError('YouTube upload needs extra packages: pip install "storyreel[youtube]"') from e
+        raise RuntimeError('YouTube upload needs extra packages: pip install "storyreel[youtube] @ git+https://github.com/z00mggwp/storyreel"') from e
     creds = None
     if TOKEN.exists():
         creds = Credentials.from_authorized_user_file(str(TOKEN), SCOPES)
