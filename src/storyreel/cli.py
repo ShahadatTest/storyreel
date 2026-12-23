@@ -176,7 +176,9 @@ def main(argv: list[str] | None = None) -> int:
     _common(p)
 
     p = sub.add_parser("voices", help="list or preview Edge TTS voices")
-    p.add_argument("--preview", nargs=2, metavar=("VOICE", "TEXT"), help="save a spoken sample to preview.mp3")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--preview", nargs=2, metavar=("VOICE", "TEXT"), help="save a spoken sample to preview.mp3")
+    mode.add_argument("--json", action="store_true", help="print the voice list as JSON")
     p.add_argument("--lang", default=None, help="filter by language, e.g. tr or en-US")
 
     p = sub.add_parser("upload-youtube", help="upload a rendered video to YouTube (private by default)")
@@ -229,6 +231,9 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         voices = list_voices(a.lang)
+        if a.json:
+            print(json.dumps([{"name": v["ShortName"], "gender": v["Gender"], "locale": v["Locale"]} for v in voices]))
+            return 0
         for v in voices:
             print(f"{v['ShortName']:40} {v['Gender']:7} {v['Locale']}")
         if voices:

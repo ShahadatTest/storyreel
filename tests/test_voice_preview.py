@@ -1,4 +1,5 @@
 import io
+import json
 import os
 import unittest
 from contextlib import redirect_stdout
@@ -10,6 +11,18 @@ from storyreel.cli import main
 
 
 class VoicePreviewTests(unittest.TestCase):
+    def test_json_lists_only_requested_fields(self):
+        voice = {"ShortName": "en-US-SampleNeural", "Gender": "Female", "Locale": "en-US", "Unused": "ignored"}
+        with patch("storyreel.tts.list_voices", return_value=[voice]) as listing, redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(["voices", "--lang", "en", "--json"]), 0)
+        listing.assert_called_once_with("en")
+        self.assertEqual(json.loads(output.getvalue()), [{"name": "en-US-SampleNeural", "gender": "Female", "locale": "en-US"}])
+
+    def test_empty_json_listing(self):
+        with patch("storyreel.tts.list_voices", return_value=[]), redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(["voices", "--json"]), 0)
+        self.assertEqual(json.loads(output.getvalue()), [])
+
     def test_list_uses_first_matching_voice_in_example(self):
         voices = [{"ShortName": "tr-TR-EmelNeural", "Gender": "Female", "Locale": "tr-TR"}]
         output = io.StringIO()
