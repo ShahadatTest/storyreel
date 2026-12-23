@@ -34,7 +34,7 @@ jobs:
         include:
           - os: windows-latest
             python: "3.12"
-          - os: macos-latest
+          - os: macos-15
             python: "3.12"
     steps:
       - uses: actions/checkout@v4
