@@ -19,7 +19,9 @@ def _credentials(client_secret: Path):  # type: ignore[no-untyped-def]
         from google.oauth2.credentials import Credentials
         from google_auth_oauthlib.flow import InstalledAppFlow
     except ImportError as e:
-        raise RuntimeError('YouTube upload needs extra packages: pip install "storyreel[youtube] @ git+https://github.com/z00mggwp/storyreel"') from e
+        raise RuntimeError(
+            'YouTube upload needs extra packages: pip install "storyreel[youtube] @ git+https://github.com/z00mggwp/storyreel"'
+        ) from e
     creds = None
     if TOKEN.exists():
         creds = Credentials.from_authorized_user_file(str(TOKEN), SCOPES)
