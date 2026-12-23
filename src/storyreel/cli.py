@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -29,6 +30,12 @@ def _caption_position(value: str) -> float:
     return y
 
 
+def _caption_color(value: str) -> str:
+    if not re.fullmatch(r"#?[0-9A-Fa-f]{6}", value):
+        raise argparse.ArgumentTypeError("expected six hexadecimal digits (RRGGBB), optionally prefixed by #")
+    return value
+
+
 def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--lang", default=None, help="story language: en, tr, de, es, fr, pt ... (default: en)")
     p.add_argument("--bg", default=None, help="background video or folder (random clip per part). Default: animated gradient")
@@ -42,8 +49,8 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--out", default="out", help="output folder")
     p.add_argument("--size", default="1080x1920", help="video size WxH")
     p.add_argument("--font", default="Arial")
-    p.add_argument("--caption-color", default="FFFFFF")
-    p.add_argument("--highlight", default="FFE400", help="colour of the word being spoken (RRGGBB)")
+    p.add_argument("--caption-color", type=_caption_color, default="FFFFFF", help="caption colour (RRGGBB)")
+    p.add_argument("--highlight", type=_caption_color, default="FFE400", help="colour of the word being spoken (RRGGBB)")
     p.add_argument(
         "--caption-y",
         type=_caption_position,

@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Validate `--caption-color` and `--highlight` as six hexadecimal digits with an optional leading `#`.
+
 ### Added
 
 - `storyreel make` takes several story files or a folder; a broken story is reported and the rest still render.
