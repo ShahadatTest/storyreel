@@ -34,7 +34,7 @@ storyreel auto "a babysitter finds a door that wasn't there yesterday" --lang en
   random point each time, so no two videos look the same. No clip? An animated gradient is generated
 - 🎵 **Music ducking**: background music gets quieter whenever the narrator speaks
 - 📝 **Post text**: title, caption and hashtags for TikTok, Reels and Shorts saved next to every video
-- 🤖 **Optional LLM writer**: Claude, OpenAI, or any OpenAI-compatible server (Ollama, Groq, OpenRouter…)
+- 🤖 **Optional LLM writer**: OpenAI, or any OpenAI-compatible server (Ollama, Groq, OpenRouter…)
 - ⬆️ **Optional YouTube upload** through the official API (private by default)
 - 🌍 **Multilingual**: English, Turkish (correct `İ/ı` capitalisation), German, Spanish, French, Portuguese…
 - 📦 ffmpeg is bundled through `imageio-ffmpeg` — `pip install` is the whole setup
@@ -139,7 +139,7 @@ sent to the image service you choose. In Python: `make_videos(..., images=Folder
 ## Let an LLM write the story
 
 ```bash
-export ANTHROPIC_API_KEY=...      # or OPENAI_API_KEY=...
+export OPENAI_API_KEY=...
 storyreel auto "my roommate has been paying my rent without telling me" --words 250
 
 # free & local with Ollama
