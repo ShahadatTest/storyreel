@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `storyreel make` takes several story files or a folder; a broken story is reported and the rest still render.
 - Add a [guide to background footage, music and portrait gameplay capture](docs/backgrounds.md).
 - Localize multipart narration, post captions and default hashtags for Italian, Arabic and Russian.
 - Emphasize `*marked*` words in video captions without reading the markers aloud.

@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import __version__
 from .captions import CAPTION_PRESETS, CaptionStyle
-from .pipeline import Video, make_videos
+from .pipeline import Video, make_videos, slugify
 from .platforms import PLATFORMS
 from .render import Background, RenderOptions
 from .scenes import DEFAULT_VISUAL_STYLE, get_images
@@ -65,6 +65,48 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--seed", type=int, default=None, help="make background choices reproducible")
 
 
+STORY_EXTENSIONS = {".txt", ".md", ".json"}
+
+
+def _story_files(paths: list[str]) -> list[Path]:
+    """Expands folders into the story files inside them, in name order."""
+    files: list[Path] = []
+    for p in map(Path, paths):
+        if not p.is_dir():
+            files.append(p)
+            continue
+        found = sorted(f for f in p.iterdir() if f.is_file() and f.suffix.lower() in STORY_EXTENSIONS)
+        if not found:
+            raise SystemExit(f"storyreel: no story files (.txt, .md, .json) in {p}")
+        files.extend(found)
+    return files
+
+
+def _make(a: argparse.Namespace) -> int:
+    """Renders every story; a broken one is reported and the rest still render."""
+    files = _story_files(a.story)
+    if len(files) == 1:
+        _render(load_story(files[0], lang=a.lang or "en"), a)
+        return 0
+    failed: list[Path] = []
+    titles: dict[str, Path] = {}
+    for n, path in enumerate(files, start=1):
+        print(f"[{n}/{len(files)}] {path}", file=sys.stderr)
+        try:
+            story = load_story(path, lang=a.lang or "en")
+            name = slugify(story.title)
+            if name in titles:
+                raise ValueError(f"same title as {titles[name]}, its videos would be overwritten")
+            titles[name] = path
+            _render(story, a)
+        except Exception as exc:  # one bad story must not stop an overnight batch
+            print(f"✗ {path}: {exc}", file=sys.stderr)
+            failed.append(path)
+    if failed:
+        print(f"{len(failed)} of {len(files)} stories failed: {', '.join(map(str, failed))}", file=sys.stderr)
+    return 1 if failed else 0
+
+
 def _render(story: Story, a: argparse.Namespace) -> list[Video]:
     w, h = (int(x) for x in a.size.lower().split("x"))
     preset = CAPTION_PRESETS[a.style]
@@ -111,8 +153,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--version", action="version", version=f"storyreel {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p = sub.add_parser("make", help="make videos from a story file (.txt / .md / .json)")
-    p.add_argument("story")
+    p = sub.add_parser("make", help="make videos from story files (.txt / .md / .json)")
+    p.add_argument("story", nargs="+", help="one or more story files, or folders of them")
     _common(p)
 
     p = sub.add_parser("auto", help="let an LLM write an original story about TOPIC, then make the videos")
@@ -145,8 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
 
     if a.cmd == "make":
-        story = load_story(a.story, lang=a.lang or "en")
-        _render(story, a)
+        return _make(a)
     elif a.cmd == "demo":
         from .samples import SAMPLES
 
