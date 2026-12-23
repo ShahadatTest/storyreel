@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Report invalid `--size` values during argument parsing and show the expected video dimensions format.
+
 ### Added
 
 - `storyreel make` takes several story files or a folder; a broken story is reported and the rest still render.

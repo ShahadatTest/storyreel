@@ -29,6 +29,17 @@ def _caption_position(value: str) -> float:
     return y
 
 
+def _video_size(value: str) -> tuple[int, int]:
+    message = "expected WIDTHxHEIGHT with positive dimensions, e.g. 1080x1920"
+    try:
+        width, height = (int(part) for part in value.lower().split("x"))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(message) from exc
+    if width <= 0 or height <= 0:
+        raise argparse.ArgumentTypeError(message)
+    return width, height
+
+
 def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--lang", default=None, help="story language: en, tr, de, es, fr, pt ... (default: en)")
     p.add_argument("--bg", default=None, help="background video or folder (random clip per part). Default: animated gradient")
@@ -40,7 +51,7 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--platform", default="all", choices=list(PLATFORMS), help="length and post-text preset")
     p.add_argument("--part-seconds", type=float, default=None, help="max length of one part (default per platform)")
     p.add_argument("--out", default="out", help="output folder")
-    p.add_argument("--size", default="1080x1920", help="video size WxH")
+    p.add_argument("--size", type=_video_size, default="1080x1920", help="video size WIDTHxHEIGHT")
     p.add_argument("--font", default="Arial")
     p.add_argument("--caption-color", default="FFFFFF")
     p.add_argument("--highlight", default="FFE400", help="colour of the word being spoken (RRGGBB)")
@@ -108,7 +119,7 @@ def _make(a: argparse.Namespace) -> int:
 
 
 def _render(story: Story, a: argparse.Namespace) -> list[Video]:
-    w, h = (int(x) for x in a.size.lower().split("x"))
+    w, h = a.size
     preset = CAPTION_PRESETS[a.style]
     style = replace(
         preset,

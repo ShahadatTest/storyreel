@@ -5,6 +5,15 @@ import pytest
 from storyreel.cli import main
 
 
+@pytest.mark.parametrize("value", ["big", "1080", "1080x", "1080x1920x2", "0x480", "-1x480"])
+def test_cli_rejects_invalid_video_size(value, capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["make", "unused-story.txt", f"--size={value}"])
+
+    assert exc.value.code == 2
+    assert "argument --size: expected WIDTHxHEIGHT" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize(("caption_args", "y"), [([], 298), (["--caption-y", "0.5"], 240)])
 def test_cli_caption_y_positions_burned_in_captions(tmp_path, monkeypatch, caption_args, y):
     story = tmp_path / "story.txt"
