@@ -5,6 +5,14 @@ import pytest
 from storyreel.cli import main
 
 
+def test_cli_reports_missing_single_story(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    assert main(["make", "missing.txt"]) == 1
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert output.err == "storyreel: no such story file: missing.txt\n"
+
+
 @pytest.mark.parametrize(("caption_args", "y"), [([], 298), (["--caption-y", "0.5"], 240)])
 def test_cli_caption_y_positions_burned_in_captions(tmp_path, monkeypatch, caption_args, y):
     story = tmp_path / "story.txt"

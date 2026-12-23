@@ -86,7 +86,13 @@ def _make(a: argparse.Namespace) -> int:
     """Renders every story; a broken one is reported and the rest still render."""
     files = _story_files(a.story)
     if len(files) == 1:
-        _render(load_story(files[0], lang=a.lang or "en"), a)
+        path = files[0]
+        try:
+            story = load_story(path, lang=a.lang or "en")
+        except FileNotFoundError:
+            print(f"storyreel: no such story file: {path}", file=sys.stderr)
+            return 1
+        _render(story, a)
         return 0
     failed: list[Path] = []
     titles: dict[str, Path] = {}

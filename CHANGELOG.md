@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `storyreel make` reports the path and exits with status 1 when its only story file is missing.
+
 ### Added
 
 - `storyreel make` takes several story files or a folder; a broken story is reported and the rest still render.
