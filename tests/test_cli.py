@@ -5,6 +5,18 @@ import pytest
 from storyreel.cli import main
 
 
+@pytest.mark.parametrize(("language", "title"), [("de", "Der Karton im Treppenhaus"), ("es", "La caja de la escalera")])
+def test_demo_selects_localized_story(language, title, monkeypatch):
+    rendered = []
+    monkeypatch.setattr("storyreel.cli._render", lambda story, args: rendered.append(story))
+
+    assert main(["demo", "--lang", language, "--tts", "silent"]) == 0
+    (story,) = rendered
+    assert story.title == title
+    assert story.lang == language
+    assert story.hook and story.body and story.hashtags
+
+
 @pytest.mark.parametrize(("caption_args", "y"), [([], 298), (["--caption-y", "0.5"], 240)])
 def test_cli_caption_y_positions_burned_in_captions(tmp_path, monkeypatch, caption_args, y):
     story = tmp_path / "story.txt"

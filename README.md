@@ -61,7 +61,7 @@ storyreel make STORY.txt [options]     # story file -> videos
 storyreel make stories/ [options]      # every .txt / .md / .json in a folder
 storyreel auto "TOPIC" [options]       # LLM writes an original story -> videos
 storyreel write "TOPIC" -o story.json  # only write the story, to edit it first
-storyreel demo [--lang tr]             # built-in sample story
+storyreel demo [--lang tr|de|es]       # built-in sample story (English by default)
 storyreel voices --lang en             # list voices
 storyreel voices --preview en-US-AvaMultilingualNeural "Once upon a time..."  # replaces preview.mp3 on success
 storyreel upload-youtube out/video.mp4 # upload (private) with title/description from the .json
